@@ -97,8 +97,8 @@ describe("route handlers", () => {
     const { data } = (await created.json()) as { data: { id: number; title: string } };
     expect(data.title).toBe("Học bài");
 
-    const listed = await listRoute(new NextRequest("http://localhost/api/notes?q=tran"));
-    // "tran" = "Trần" (tone only) -> found
+    // "trân" matches "Trần" (only the tone mark differs); "tran" would not, since â ≠ a.
+    const listed = await listRoute(new NextRequest(`http://localhost/api/notes?q=${encodeURIComponent("trân")}`));
     expect(((await listed.json()) as { data: { id: number }[] }).data.map((n) => n.id)).toEqual([data.id]);
   });
 });

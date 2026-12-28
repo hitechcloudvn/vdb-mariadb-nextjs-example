@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: lint, typecheck, unit tests, build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      # After the build so next-env.d.ts and the route types exist.
+      - run: npm run typecheck
+      - run: shellcheck scripts/*.sh
+
+  integration:
+    name: integration on MariaDB ${{ matrix.mariadb }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mariadb: ["10.11", "11.4", "11.8"]
+    env:
+      # Throwaway credentials for the CI container only.
+      VDB_PASSWORD: ci-app-pw
+      DB_ROOT_PASSWORD: ci-root-pw
+      VDB_HOST: 127.0.0.1
+      VDB_PORT: "3306"
+      VDB_USER: app
+      VDB_DATABASE: notes
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start TLS-only MariaDB ${{ matrix.mariadb }}
+        run: |
+          scripts/gen-certs.sh certs
+          scripts/start-mariadb.sh "${{ matrix.mariadb }}"
+          echo "VDB_SSL_CA=$PWD/certs/ca.pem" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run db:migrate
+      - run: npm run test:integration
+      - name: Production server answers /api/health
+        run: |
+          npm run build
+          npm start -- -p 3000 &
+          for _ in $(seq 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health > health.json; then break; fi
+            sleep 1
+          done
+          cat health.json
+          grep -q '"status":"ok"' health.json
+          grep -q '"tls":"TLSv1' health.json
+      - name: Server log
+        if: failure()
+        run: docker logs vdb-next-db
+
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - run: ./gitleaks git --no-banner --redact -v .
+
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Forbidden strings
+        run: |
+          if git grep -nIiE 'REDACTED' -- ':!.github/workflows/ci.yml'; then
+            echo "::error::forbidden string found"; exit 1
+          fi

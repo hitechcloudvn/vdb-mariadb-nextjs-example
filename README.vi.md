@@ -1,11 +1,27 @@
-> [English](README.md) | **Tiếng Việt**
+<p align="center"><img src="docs/presentation/images/banner-vi.png" alt="Ứng dụng ghi chú Next.js trên vDB MariaDB: App Router và TypeScript, một pool dùng chung, TLS có kiểm tra và endpoint health"></p>
 
-# vdb-mariadb-nextjs-example
+# Ứng dụng ghi chú Next.js trên vDB MariaDB
 
-[![CI](https://github.com/hitechcloudvn/vdb-mariadb-nextjs-example/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-nextjs-example/actions/workflows/ci.yml)
+[English](README.md) · **Tiếng Việt**
 
-Ứng dụng Next.js App Router (TypeScript strict) trên [vDB MariaDB](https://hitechcloud.vn/vdb-mariadb/),
-dùng driver Node.js chính thức [`mariadb`](https://www.npmjs.com/package/mariadb):
+Ví dụ cho lập trình viên Next.js dùng HiTechCloud vDB MariaDB qua driver Node.js [`mariadb`](https://www.npmjs.com/package/mariadb). Ứng dụng giữ một pool cho mỗi tiến trình kể cả khi `next dev` tải lại, đọc từ replica, ghi vào primary và không để lỗi database lọt ra trình duyệt. Cần Node.js 20.9 trở lên, và Docker cho database cục bộ.
+
+> Dự án độc lập của HiTechCloud. Không phải sản phẩm chính thức của, và không được MariaDB Foundation hay MariaDB plc bảo trợ. MariaDB là nhãn hiệu của MariaDB plc / MariaDB Foundation.
+
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/vdb-mariadb-nextjs-example-vi.pptx), [PDF](docs/presentation/vdb-mariadb-nextjs-example-vi.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-vi.png" alt="Ứng dụng minh hoạ điều gì: Một pool dùng chung; TLS có kiểm tra; Tách đọc/ghi; Endpoint health; Tìm kiếm tiếng Việt; Chỉ chạy ở máy chủ"></p>
+
+<p align="center">
+<img src="docs/presentation/images/shot-home.png" width="49%" alt="Trang ghi chú, bản build production với MariaDB 11.4 cục bộ">
+<img src="docs/presentation/images/shot-search.png" width="49%" alt="Tìm &quot;ha nôi&quot; vẫn ra &quot;Hà Nội&quot;">
+</p>
+
+## Cách hoạt động
+
+<p align="center"><img src="docs/presentation/images/flow-vi.png" alt="Thêm ghi chú → Kiểm dữ liệu → Ghi → Hiện danh sách"></p>
+
+## Chi tiết phần database
 
 * **Pool dùng chung (singleton)**: mỗi tiến trình máy chủ một pool, giữ trên `globalThis` để hot reload
   của `next dev` không mở kết nối mới sau mỗi lần sửa mã ([`lib/db.ts`](lib/db.ts)).
@@ -15,13 +31,6 @@ dùng driver Node.js chính thức [`mariadb`](https://www.npmjs.com/package/mar
   kèm thông báo chung (không lộ lỗi driver).
 * **Tìm kiếm toàn văn tiếng Việt** với `utf8mb4_uca1400_vietnamese_ai_ci`, migration SQL có khoá, route
   handler và form Server Action.
-
-> Dự án độc lập của HiTechCloud. Không phải sản phẩm chính thức của, và không được MariaDB Foundation
-> hay MariaDB plc bảo trợ. MariaDB là nhãn hiệu của MariaDB plc / MariaDB Foundation.
-
-CI chạy ESLint, `tsc --strict`, unit test Vitest và `next build`, sau đó integration test và kiểm tra
-`/api/health` ở chế độ production trên **MariaDB 10.11, 11.4 và 11.8 chỉ nhận TLS** (các bản LTS vDB
-MariaDB cung cấp).
 
 ## Chạy nhanh
 
@@ -88,6 +97,18 @@ Integration test khẳng định đúng các quy tắc này.
 * [vdb-mariadb-workshop](https://github.com/hitechcloudvn/vdb-mariadb-workshop): bài thực hành
 * Công cụ AI chính thức của MariaDB (MCP và plugin cho agent): [mariadb/ai-plugins](https://github.com/mariadb/ai-plugins)
 
+## CI
+
+[![CI](https://github.com/hitechcloudvn/vdb-mariadb-nextjs-example/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-nextjs-example/actions/workflows/ci.yml)
+
+CI chạy ESLint, `tsc --strict`, unit test Vitest và `next build`, sau đó integration test và kiểm tra
+`/api/health` ở chế độ production trên **MariaDB 10.11, 11.4 và 11.8 chỉ nhận TLS** (các bản LTS vDB
+MariaDB cung cấp).
+
 ## Giấy phép
 
 [Apache-2.0](LICENSE) © 2026 HiTechCloud
+
+## Tài liệu dự án
+
+[Giấy phép](LICENSE) · [Chính sách bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Hỗ trợ](SUPPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)

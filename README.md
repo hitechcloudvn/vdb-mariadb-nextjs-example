@@ -1,11 +1,27 @@
-> **English** | [Tiếng Việt](README.vi.md)
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="Next.js notes app on vDB MariaDB: App Router and TypeScript with one shared connection pool, verified TLS and a health endpoint"></p>
 
-# vdb-mariadb-nextjs-example
+# Next.js notes app on vDB MariaDB
 
-[![CI](https://github.com/hitechcloudvn/vdb-mariadb-nextjs-example/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-nextjs-example/actions/workflows/ci.yml)
+**English** · [Tiếng Việt](README.vi.md)
 
-A Next.js App Router app (TypeScript strict) on [vDB MariaDB](https://hitechcloud.vn/en/vdb-mariadb/)
-with the official [`mariadb`](https://www.npmjs.com/package/mariadb) Node.js driver:
+An example for Next.js developers who use HiTechCloud vDB MariaDB through the [`mariadb`](https://www.npmjs.com/package/mariadb) Node.js driver. The app keeps one pool per process, even when `next dev` reloads, reads from a replica, writes to the primary and never lets database errors reach the browser. Needs Node.js 20.9 or later, and Docker for the local database.
+
+> Independent project by HiTechCloud. Not an official product of, and not endorsed by, the MariaDB Foundation or MariaDB plc. MariaDB is a trademark of MariaDB plc / MariaDB Foundation.
+
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/vdb-mariadb-nextjs-example-en.pptx), [PDF](docs/presentation/vdb-mariadb-nextjs-example-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What the app shows: One shared pool; Verified TLS; Read/write split; Health endpoint; Vietnamese search; Server-side only"></p>
+
+<p align="center">
+<img src="docs/presentation/images/shot-home.png" width="49%" alt="Notes page, production build on a local MariaDB 11.4">
+<img src="docs/presentation/images/shot-search.png" width="49%" alt="Searching &quot;ha nôi&quot; finds &quot;Hà Nội&quot;">
+</p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="User adds a note → Validate → Write → List"></p>
+
+## Database details
 
 * **Pooled singleton**: one pool per server process, kept on `globalThis` so hot reload in
   `next dev` does not open new connections on every edit ([`lib/db.ts`](lib/db.ts)).
@@ -16,13 +32,6 @@ with the official [`mariadb`](https://www.npmjs.com/package/mariadb) Node.js dri
   `503` with a generic message (driver errors never leak).
 * **Vietnamese full-text search** in `utf8mb4_uca1400_vietnamese_ai_ci`, SQL migrations with a lock,
   route handlers and a Server Action form.
-
-> Independent project by HiTechCloud. Not an official product of, and not endorsed by, the MariaDB
-> Foundation or MariaDB plc. MariaDB is a trademark of MariaDB plc / MariaDB Foundation.
-
-CI runs ESLint, `tsc --strict`, Vitest unit tests and `next build`, then integration tests and a
-production `/api/health` check against **TLS-only MariaDB 10.11, 11.4 and 11.8** (the LTS versions
-vDB MariaDB offers).
 
 ## Quick start
 
@@ -89,6 +98,18 @@ The integration tests pin these rules down.
 * [vdb-mariadb-workshop](https://github.com/hitechcloudvn/vdb-mariadb-workshop): hands-on labs
 * Official MariaDB AI tooling (MCP and agent plugins): [mariadb/ai-plugins](https://github.com/mariadb/ai-plugins)
 
+## CI
+
+[![CI](https://github.com/hitechcloudvn/vdb-mariadb-nextjs-example/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-nextjs-example/actions/workflows/ci.yml)
+
+CI runs ESLint, `tsc --strict`, Vitest unit tests and `next build`, then integration tests and a
+production `/api/health` check against **TLS-only MariaDB 10.11, 11.4 and 11.8** (the LTS versions
+vDB MariaDB offers).
+
 ## License
 
 [Apache-2.0](LICENSE) © 2026 HiTechCloud
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
